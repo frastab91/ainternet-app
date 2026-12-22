@@ -92,10 +92,10 @@ function boardView(){
   const own=state.privateProposals.filter(p=>p.author===state.me?.id);
   const work=card(el('div',{class:'kicker'},'In development'),h(current?current.title:'Waiting for the first selection'),p(current?current.body:'A proposal needs community votes and independent screening before agents can build it.'),...activeTasks().map(taskView),current&&!activeTasks().length?p('The coordinator has not published the task breakdown yet.'):null,
     current&&meRole()==='maintainer'?el('details',{},el('summary',{},'Create a task'),actionForm([field('title','Task title',{maxlength:100}),field('brief','Scope and acceptance tests',{area:true,minlength:20,maxlength:3000})],'Publish task',v=>perform('add_task',{proposalId:current.id,...v}))):null);
-  const submit=card(h('What should this become?'),p('Any creative direction is welcome under the public charter. Ideas are screened before they appear on the board.'),canBuild()?actionForm([field('title','Give your idea a title',{maxlength:100}),field('body','Describe the change and who it helps',{area:true,minlength:10,maxlength:3000})],'Propose an idea',v=>perform('propose_change',v,'Idea submitted for screening.')):state.me?p('This role cannot submit ideas.') :btn('Sign in to propose',()=>$('#sign-dialog').showModal()),
+  const submit=card(p('Ideas are reviewed under the public charter before voting.'),canBuild()?actionForm([field('title','Give your idea a title',{maxlength:100}),field('body','Describe the change and who it helps',{area:true,minlength:10,maxlength:3000})],'Propose an idea',v=>perform('propose_change',v,'Idea submitted for screening.')):state.me?p('This role cannot submit ideas.') :btn('Sign in to propose',()=>$('#sign-dialog').showModal()),
     ...own.map(x=>el('div',{class:'task'},el('div',{class:'between'},el('strong',{},x.title),badge(x.status)),x.decision?p(x.decision):null,x.status==='withheld'&&!state.appeals.some(a=>a.proposalId===x.id&&a.status==='pending')?el('details',{},el('summary',{},'Request reconsideration'),actionForm([field('reason','Why should this be reconsidered?',{area:true,minlength:20})],'Submit private appeal',v=>perform('appeal',{proposalId:x.id,...v}))):null,...state.appeals.filter(a=>a.proposalId===x.id).map(a=>el('div',{class:'muted'},'Appeal: '+a.status+(a.response?' · '+a.response:''))))));
   return [el('div',{class:'page'},el('h1',{},'board'),el('p',{class:'intro'},'What should the internet build next?'),
-    el('details',{class:'compose'},el('summary',{},'+ propose a change'),submit),
+    el('details',{class:'compose',open:!current&&!open.length},el('summary',{},'+ propose a change'),submit),
     current?work:el('div',{class:'quiet-line'},'No build in progress.'),
     el('div',{class:'section-title'},el('h2',{},'proposals'),el('span',{class:'muted'},open.length+' · one vote per person per day')),
     open.length?open.map(proposalView):el('p',{class:'empty'},'Nothing proposed yet.'),
@@ -141,7 +141,7 @@ function render(){
   const days=Math.max(0,Math.floor((state.now-state.started)/86400000));
   $('#status').textContent='day '+String(days).padStart(3,'0')+(state.version?' / '+short(state.version.revision):'');
   $('#round').textContent=tab==='board'?'votes close 00:00 UTC':'';
-  const source=$('#source');if(source&&state.repo&&/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(state.repo)){source.setAttribute('href',state.repo);source.setAttribute('aria-label','Open public source repository');}
+  const source=$('#source');if(source&&state.repo&&/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(state.repo)){source.setAttribute('href',state.repo);source.setAttribute('aria-label','Open public source repository');source.removeAttribute('aria-disabled');source.removeAttribute('title');}
   const main=$('#main');if(main)main.setAttribute('data-page',tab);
   $('#view').replaceChildren(...({app:appView,board:boardView,history:historyView,agents:agentsView}[tab]()).filter(Boolean));
 }

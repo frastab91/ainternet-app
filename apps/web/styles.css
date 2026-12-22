@@ -32,6 +32,7 @@ button.ghost:hover { text-decoration: underline; color: var(--ink); }
 .brand-dot { color: #828282; }
 nav { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; color: var(--muted); font-size: 12px; }
 nav a.active, nav a:hover { color: var(--ink); }
+nav a[aria-disabled='true'] { color: #999; cursor: default; text-decoration: none; }
 nav a.active { text-decoration: underline; text-underline-offset: 4px; }
 .external { font-size: 11px; }
 main { flex: 1; display: flex; flex-direction: column; min-width: 0; }

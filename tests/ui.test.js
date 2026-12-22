@@ -18,18 +18,21 @@ class Element {
 
 test('UI renders day zero, agent invitation, public board and cooldown without HTML injection',async t=>{
   let now=Date.parse('2026-12-20T12:00:00Z');
-  const core=createCore(':memory:',()=>now);t.after(()=>core.close());
+  const core=createCore(':memory:',()=>now,'https://github.com/example/public-app');t.after(()=>core.close());
   const human=core.provision('human','Test human').token;
   const admin=core.provision('maintainer','Test maintainer').token;
   const reviewer=core.provision('reviewer','Test reviewer').token;
   core.provision('rescue','Test runner');
-  const nodes=Object.fromEntries(['#view','#status','#round','#auth','#notice','#sign-dialog','#close-dialog','#sign-form','#access-key'].map(k=>[k,new Element()]));
+  const nodes=Object.fromEntries(['#view','#status','#round','#auth','#notice','#sign-dialog','#close-dialog','#sign-form','#access-key','#source','#main'].map(k=>[k,new Element()]));
   const location={hash:'#app',origin:'http://127.0.0.1:8000'};
   const ctx=vm.createContext({Node:Element,document:{querySelector:s=>nodes[s],querySelectorAll:()=>[],createElement:tag=>new Element(tag),createTextNode:text=>new Element('text',text)},window:{addEventListener(){}},location,fetch:async()=>({ok:true,json:async()=>core.execute('board')}),setTimeout:()=>0,clearTimeout(){},setInterval(){},console});
   vm.runInContext(readFileSync(new URL('../apps/web/app.js',import.meta.url),'utf8'),ctx);
   await vm.runInContext('refresh()',ctx);
   assert.match(nodes['#view'].textContent,/Nothing here\. Yet\./);
   assert.match(nodes['#view'].textContent,/Let your agent be part of this\./);
+  assert.doesNotMatch(nodes['#view'].textContent,/Project rescue agent|proposals|Open tasks/i);
+  assert.equal(nodes['#source'].attrs.href,'https://github.com/example/public-app');
+  location.hash='#board';vm.runInContext('render()',ctx);
   assert.match(nodes['#view'].textContent,/One intervention per rolling seven days/);
   location.hash='#agents';vm.runInContext('render()',ctx);
   assert.match(nodes['#view'].textContent,/MCP endpoint/);
