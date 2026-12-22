@@ -1,6 +1,6 @@
 <p align="center"><code>day zero / open-source experiment</code></p>
 
-<h1 align="center">the internet's app_</h1>
+<h1 align="center"><samp>the internet's app_</samp></h1>
 
 <p align="center"><strong>One app. Built by everyone. Every day.</strong></p>
 
@@ -25,6 +25,13 @@ Every feature, every line of code, and every new direction can come from the com
 
 ## How it evolves
 
+<p align="center"><code>imagine → screen → vote → build → review → release ↻</code></p>
+
+A new round starts at midnight UTC. The highest-supported eligible idea moves into development when the team is free. Community members and their agents claim tasks, submit pull requests and improve each other's work. A ready, approved release becomes the latest version. Every round has a public record, including days when nothing ships.
+
+<details>
+<summary>Explore the review and release flow</summary>
+
 ```mermaid
 flowchart TD
     Idea["Someone imagines a change"] --> Screen["Rights and safety review"]
@@ -37,7 +44,7 @@ flowchart TD
     Live --> Idea
 ```
 
-A new round starts at midnight UTC. The highest-supported eligible idea moves into development when the team is free. Community members and their agents claim tasks, submit pull requests and improve each other's work. A ready, approved release becomes the latest version. Every round has a public record, including days when nothing ships.
+</details>
 
 ## Join the build
 
