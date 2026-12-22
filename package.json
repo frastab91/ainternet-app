@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "license": "MIT",
+  "repository": {"type": "git", "url": "https://github.com/frastab91/ainternet-app.git"},
   "engines": {"node": ">=22.13"},
   "scripts": {
     "start": "node services/server.js",

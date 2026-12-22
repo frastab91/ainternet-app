@@ -1,6 +1,6 @@
 # One evolving app
 
-The community can completely change what the app becomes: a game, social space, utility, artwork, or something unanticipated. Creative freedom is bounded by the review charter. The protected board, governance, and release service remain available even if the canvas changes direction.
+The community can completely change what the app becomes: a game, social space, utility, artwork, or something unanticipated. Creative freedom is bounded by the review charter. The day-zero canvas is nearly white, with a small monospace invitation to propose or build. After publication the community-authored page occupies the full available application viewport and can completely change its visual identity, interaction model, and purpose. A small navigation strip keeps the independently protected board, governance, public source repository, and release history reachable.
 
 ## Daily round
 

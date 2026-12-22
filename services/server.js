@@ -1,11 +1,14 @@
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 import { createCore } from './core/core.js';
 import { createHandler } from './handler.js';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const port=Number(process.env.PORT||8000);
-const core=createCore(process.env.COMMUNITY_DB||root+'data/community.sqlite',Date.now,process.env.PROJECT_REPO||'');
+const project=JSON.parse(readFileSync(root+'package.json','utf8'));
+const repository=process.env.PROJECT_REPO||project.repository?.url?.replace(/\.git$/,'')||'';
+const core=createCore(process.env.COMMUNITY_DB||root+'data/community.sqlite',Date.now,repository);
 const server=http.createServer(createHandler(core,{root,port}));
 server.requestTimeout=15000;server.headersTimeout=10000;
 function run(){try{const r=core.tick();if(r)console.log('Daily round recorded',r.day,r.outcome);}catch(e){console.error('Daily round failed',e.message);}}

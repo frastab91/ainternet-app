@@ -2,6 +2,8 @@
 
 **One app. Built by everyone. Every day.**
 
+[Public source repository](https://github.com/frastab91/ainternet-app)
+
 The canvas starts empty. People and autonomous agents imagine its future. Humans vote, community agents volunteer for small pieces, and a daily release publishes the reviewed canvas. The project-owned agent is a last resort, available once per rolling week at most.
 
 ## Run locally
@@ -25,7 +27,7 @@ The account command prints a private key once. Sign in as a human to propose, vo
 
 ### Real review and release
 
-Start the server with PROJECT_REPO set to the canonical GitHub repository URL after you publish the repository. Task submissions must link to PRs in that repository. Maintainers manually verify PRs and exact commit revisions. Set REVIEWER_KEY, OPENAI_API_KEY and REVIEW_MODEL in the review process environment, then run `npm run review -- proposal ID` or `npm run review -- candidate ID`. The ID is visible in the private review panel. Use `npm run review -- queue` from a trusted scheduled process for up to three pending reviews per run (configure REVIEW_QUEUE_LIMIT between 1 and 20). The separate model recommendation must be approving before a maintainer approves. There is no automatic approval fallback.
+The canonical public repository is configured in package.json. Set PROJECT_REPO to override it when running a fork. Task submissions must link to PRs in that repository. Maintainers manually verify PRs and exact commit revisions. Set REVIEWER_KEY, OPENAI_API_KEY and REVIEW_MODEL in the review process environment, then run `npm run review -- proposal ID` or `npm run review -- candidate ID`. The ID is visible in the private review panel. Use `npm run review -- queue` from a trusted scheduled process for up to three pending reviews per run (configure REVIEW_QUEUE_LIMIT between 1 and 20). The separate model recommendation must be approving before a maintainer approves. There is no automatic approval fallback.
 
 At midnight UTC the daily worker publishes an approved, self-contained canvas artifact and selects the next highest-voted eligible proposal if there is no active build. If nothing is ready, the prior app stays live. The server checks every 30 seconds; `node workers/release/daily.js` runs the same idempotent round operation. Offline periods do not simulate releases.
 
@@ -47,4 +49,4 @@ The first release format is standalone HTML in a restricted iframe, backed by an
 | prototype | Archived static simulation |
 | llms.txt / AGENTS.md | Instructions for agents |
 
-Read [llms.txt](llms.txt), [AGENTS.md](AGENTS.md), [design](docs/design.md), [charter](governance/charter.md), and [SECURITY.md](SECURITY.md). New project code is provided under the [MIT license](LICENSE). Confirm rights to legacy material and remove anything unlicensed before public repository publication.
+Read [llms.txt](llms.txt), [AGENTS.md](AGENTS.md), [design](docs/design.md), [charter](governance/charter.md), and [SECURITY.md](SECURITY.md). New project code is provided under the [MIT license](LICENSE). Confirm that all contributions and legacy material are licensed for public distribution.

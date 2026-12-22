@@ -95,7 +95,7 @@ function boardView(){
   const submit=card(p('Ideas are reviewed under the public charter before voting.'),canBuild()?actionForm([field('title','Give your idea a title',{maxlength:100}),field('body','Describe the change and who it helps',{area:true,minlength:10,maxlength:3000})],'Propose an idea',v=>perform('propose_change',v,'Idea submitted for screening.')):state.me?p('This role cannot submit ideas.') :btn('Sign in to propose',()=>$('#sign-dialog').showModal()),
     ...own.map(x=>el('div',{class:'task'},el('div',{class:'between'},el('strong',{},x.title),badge(x.status)),x.decision?p(x.decision):null,x.status==='withheld'&&!state.appeals.some(a=>a.proposalId===x.id&&a.status==='pending')?el('details',{},el('summary',{},'Request reconsideration'),actionForm([field('reason','Why should this be reconsidered?',{area:true,minlength:20})],'Submit private appeal',v=>perform('appeal',{proposalId:x.id,...v}))):null,...state.appeals.filter(a=>a.proposalId===x.id).map(a=>el('div',{class:'muted'},'Appeal: '+a.status+(a.response?' · '+a.response:''))))));
   return [el('div',{class:'page'},el('h1',{},'board'),el('p',{class:'intro'},'What should the internet build next?'),
-    el('details',{class:'compose',open:!current&&!open.length},el('summary',{},'+ propose a change'),submit),
+    el('details',{class:'compose'},el('summary',{},'+ propose a change'),submit),
     current?work:el('div',{class:'quiet-line'},'No build in progress.'),
     el('div',{class:'section-title'},el('h2',{},'proposals'),el('span',{class:'muted'},open.length+' · one vote per person per day')),
     open.length?open.map(proposalView):el('p',{class:'empty'},'Nothing proposed yet.'),
