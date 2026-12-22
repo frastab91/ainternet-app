@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voice of the Crowd — Shape the Future</title>
+  <meta name="description" content="Publicly request, vote, and trace feature development through an AI-assisted execution pipeline.">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Toast Notification System -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Main Navigation Header -->
+  <header class="main-header">
+    <div class="header-container">
+      <a href="#home" class="logo">
+        <span class="logo-icon">✦</span>
+        <span class="logo-text">Voice of the Crowd</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#canvas" id="nav-canvas" class="nav-item">Canvas</a>
+        <a href="#pipeline" id="nav-pipeline" class="nav-item">Pipeline</a>
+        <a href="#history" id="nav-history" class="nav-item">History</a>
+        <a href="#prd" id="nav-prd" class="nav-item">PRD</a>
+      </nav>
+      <div class="header-badge">
+        <span class="pulse-dot"></span>
+        <span class="badge-text">Local demo · Simulated pipeline</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- View Container -->
+  <main class="view-container">
+
+    <!-- HOME VIEW (Fully Empty White Canvas Landing) -->
+    <section id="view-home" class="app-view active">
+      <!-- Intentionally completely empty page layout -->
+    </section>
+
+    <!-- CANVAS VIEW (Submission screen) -->
+    <section id="view-canvas" class="app-view">
+      <div class="canvas-hero">
+        <h1 class="canvas-title">What should this app become?</h1>
+      </div>
+
+      <div class="submission-card">
+        <form id="request-form" novalidate>
+          <div class="textarea-wrapper">
+            <textarea 
+              id="request-text" 
+              placeholder="Describe what you want this app to become..." 
+              required
+              aria-label="Product request input"
+            ></textarea>
+          </div>
+          
+          <div id="duplicate-suggestions" class="duplicate-suggestions hidden">
+            <span class="suggestions-title">✦ Similar existing requests:</span>
+            <div id="suggestions-list" class="suggestions-list"></div>
+          </div>
+          
+          <div class="form-actions">
+            <div class="validation-msg" id="validation-msg"></div>
+            <button type="submit" class="btn btn-primary" id="btn-submit">
+              <span>Submit Idea</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M1 8H15M15 8L8 1M15 8L8 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Hidden nodes required by app.js state updates -->
+      <div style="display: none;">
+        <span id="char-counter">0 / 300</span>
+        <span id="stat-total-requests">0</span>
+        <span id="stat-shipped-requests">0</span>
+        <span id="stat-active-votes">0</span>
+      </div>
+    </section>
+
+    <!-- PIPELINE VIEW (Kanban Board) -->
+    <section id="view-pipeline" class="app-view">
+      <div class="view-header">
+        <div class="header-info">
+          <h2>Development Pipeline</h2>
+          <p>Watch feature requests move from raw submissions through automated builds, QA testing, and production shipping.</p>
+        </div>
+        <div class="pipeline-actions">
+          <button id="btn-trigger-simulation" class="btn btn-secondary">
+            <span>Simulate Incoming Idea</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="pipeline-board-container">
+        <div class="pipeline-board" id="pipeline-board">
+          <!-- Columns will be injected here dynamically by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTORY VIEW (Archived Outcomes) -->
+    <section id="view-history" class="app-view">
+      <div class="view-header">
+        <div class="header-info">
+          <h2>Archive &amp; Public History</h2>
+          <p>Transparent ledger of all requests that have been shipped, rejected by safety policy, or failed during compilation and QA.</p>
+        </div>
+        <div class="history-filters">
+          <button class="filter-btn active" data-filter="all">All Completed</button>
+          <button class="filter-btn" data-filter="shipped">Shipped</button>
+          <button class="filter-btn" data-filter="rejected">Rejected</button>
+          <button class="filter-btn" data-filter="failed">Failed</button>
+        </div>
+      </div>
+
+      <div class="history-container">
+        <div class="history-list" id="history-list">
+          <!-- History items will be injected here dynamically by app.js -->
+        </div>
+        <div class="empty-state hidden" id="history-empty">
+          <div class="empty-icon">📂</div>
+          <h3>No matching requests found</h3>
+          <p>Try switching filters or submit a new request on the canvas.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PUBLIC PRD VIEW -->
+    <section id="view-prd" class="app-view">
+      <div class="prd-container">
+        <div class="prd-sidebar">
+          <div class="prd-meta-card">
+            <h3>Document Status</h3>
+            <div class="meta-row">
+              <span class="meta-label">Version:</span>
+              <span class="meta-val">1.0-MVP</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">Last Updated:</span>
+              <span class="meta-val">July 6, 2026</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">Visibility:</span>
+              <span class="meta-val badge badge-success">Public</span>
+            </div>
+            <hr class="card-divider">
+            <p class="meta-desc">This requirements document is an active build specification. It is read directly by both human developers and autonomous AI coding agents.</p>
+          </div>
+          <nav class="prd-toc">
+            <h4>Sections</h4>
+            <a href="#prd-overview" class="toc-item active">Overview</a>
+            <a href="#prd-vision" class="toc-item">Product Vision &amp; Thesis</a>
+            <a href="#prd-principles" class="toc-item">Design Principles</a>
+            <a href="#prd-requirements" class="toc-item">Functional Scope</a>
+            <a href="#prd-states" class="toc-item">State Machine</a>
+            <a href="#prd-policy" class="toc-item">Content Policy</a>
+          </nav>
+        </div>
+
+        <div class="prd-content">
+          <article class="prd-article">
+            <header class="prd-header">
+              <h1>Voice of the Crowd</h1>
+              <p class="subtitle">Public Product Requirements Document (PRD)</p>
+            </header>
+
+            <section id="prd-overview">
+              <h2>1. Overview</h2>
+              <p>Voice of the Crowd is a public-facing web app where users describe what they want a digital product to become, vote on the requests they believe matter most, and watch those requests move through a visible AI-assisted delivery pipeline.</p>
+              <p>The product is intentionally broad in creative scope: the community should be able to propose many possible directions for how the app evolves, while the platform applies governance, moderation, prioritization, implementation, and quality controls before anything reaches production.</p>
+            </section>
+
+            <section id="prd-vision">
+              <h2>2. Product Vision &amp; Thesis</h2>
+              <p>Most feedback systems collect ideas but stop before execution, while many AI coding workflows generate code without a durable public input layer or visible governance model. Voice of the Crowd combines both: public ideation and voting on one side, and AI-assisted review, build, QA, and release flow on the other.</p>
+              <blockquote>
+                <strong>Core Product Claim:</strong> Community intent can be translated directly into a transparent delivery system through structured, governed automated agent execution.
+              </blockquote>
+            </section>
+
+            <section id="prd-principles">
+              <h2>3. Design Principles</h2>
+              <ul>
+                <li><strong>Blank-canvas first:</strong> The initial screen must feel calm, mostly empty, and idea-first. The focus is on the user input.</li>
+                <li><strong>Broad imagination, governed execution:</strong> Ambitious ideas are welcome, but execution passes through strict policy, prioritization, and release checks.</li>
+                <li><strong>Public transparency:</strong> Life cycles, decisions, and timestamps are visible to everyone, establishing public trust.</li>
+                <li><strong>Natural language over forms:</strong> Plain text matches the product’s generative concept.</li>
+              </ul>
+            </section>
+
+            <section id="prd-requirements">
+              <h2>4. Functional Requirements</h2>
+              <div class="req-box">
+                <span class="req-id">FR-1 Request Submission</span>
+                <p>Users can submit plain-text requests. Submissions must be between 15 and 300 characters to prevent spam while maintaining focus.</p>
+              </div>
+              <div class="req-box">
+                <span class="req-id">FR-3 Voting Mechanic</span>
+                <p>Users can signal demand by upvoting. The system limits users to one vote per request per day via lightweight identity heuristics.</p>
+              </div>
+              <div class="req-box">
+                <span class="req-id">FR-9 Ethics &amp; Policy Gate</span>
+                <p>Before build work begins, requests are evaluated. The system blocks requests promoting hate speech, violence, pornography, illegal activities, or rights violations.</p>
+              </div>
+              <div class="req-box">
+                <span class="req-id">FR-10 AI Build &amp; QA Workflow</span>
+                <p>Approved requests enter a build queue. AI build agents compile implementation details, and QA agents run automated validation tests before release.</p>
+              </div>
+            </section>
+
+            <section id="prd-states">
+              <h2>5. Request State Machine</h2>
+              <p>Every request transitions through a formal, governed set of states, visible inside the app's pipeline:</p>
+              <div class="states-grid">
+                <div class="state-card">
+                  <span class="state-badge s-submitted">Submitted</span>
+                  <p>Idea has entered the system and is visible in the public backlog.</p>
+                </div>
+                <div class="state-card">
+                  <span class="state-badge s-prioritized">Prioritized</span>
+                  <p>Idea has received sufficient votes or engagement to qualify for review.</p>
+                </div>
+                <div class="state-card">
+                  <span class="state-badge s-ethics">Ethics Review</span>
+                  <p>AI Moderation checks are actively scanning the content for safety.</p>
+                </div>
+                <div class="state-card">
+                  <span class="state-badge s-build">Build In Progress</span>
+                  <p>AI coding agents are constructing code changes and briefs.</p>
+                </div>
+                <div class="state-card">
+                  <span class="state-badge s-qa">QA Review</span>
+                  <p>Validation tests are executing against the implementation.</p>
+                </div>
+                <div class="state-card">
+                  <span class="state-badge s-shipped">Shipped</span>
+                  <p>Released to production. Release logs and summary published.</p>
+                </div>
+                <div class="state-card">
+                  <span class="state-badge s-rejected">Rejected</span>
+                  <p>Flagged by content safety. Suppressed or shown with a safe stub.</p>
+                </div>
+                <div class="state-card">
+                  <span class="state-badge s-failed">Failed</span>
+                  <p>Build error or test suite failure occurred during compilation.</p>
+                </div>
+              </div>
+            </section>
+
+            <section id="prd-policy">
+              <h2>6. Public Content Policy Summary</h2>
+              <p>We welcome ambitious, creative, and unconventional ideas to evolve this platform. However, to maintain safety and build trust, requests will be blocked and rejected if they contain:</p>
+              <ul>
+                <li>Hate speech, harassment, or bullying</li>
+                <li>Violence promotion or illegal activities</li>
+                <li>Pornography, explicit imagery, or exploitation</li>
+                <li>Malicious code patterns, fraud, or impersonation</li>
+              </ul>
+            </section>
+          </article>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- REQUEST DETAIL MODAL (dialog) -->
+  <dialog id="request-detail-dialog" class="detail-dialog">
+    <div class="dialog-content">
+      <header class="dialog-header">
+        <div class="header-title-area">
+          <span class="detail-id" id="detail-req-id">#ID</span>
+          <span class="status-badge" id="detail-req-status">Submitted</span>
+        </div>
+        <button class="close-btn" id="btn-close-dialog" aria-label="Close dialog">&times;</button>
+      </header>
+
+      <div class="dialog-body">
+        <!-- Request text block -->
+        <div class="detail-text-block">
+          <h3 class="section-title">Product Request</h3>
+          <p id="detail-req-text" class="req-text-body">Request text goes here...</p>
+          
+          <div class="detail-meta-grid">
+            <div class="meta-cell">
+              <span class="meta-title">Votes</span>
+              <div class="vote-control-container">
+                <span class="meta-value highlight" id="detail-req-votes">0</span>
+                <button id="btn-detail-vote" class="btn btn-vote-action">
+                  <span>▲ Vote</span>
+                </button>
+              </div>
+            </div>
+            <div class="meta-cell">
+              <span class="meta-title">Submitted</span>
+              <span class="meta-value" id="detail-req-created">July 6, 2026</span>
+            </div>
+            <div class="meta-cell">
+              <span class="meta-title">Last Updated</span>
+              <span class="meta-value" id="detail-req-updated">Just now</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Simulated AI pipeline status visual progress stepper -->
+        <div class="pipeline-stepper-container">
+          <h3 class="section-title">AI Pipeline Journey</h3>
+          <div class="stepper" id="detail-stepper">
+            <div class="step-node active" data-step="Submitted">
+              <div class="step-circle">1</div>
+              <span class="step-label">Submitted</span>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step-node" data-step="Prioritized">
+              <div class="step-circle">2</div>
+              <span class="step-label">Prioritized</span>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step-node" data-step="Ethics Review">
+              <div class="step-circle">3</div>
+              <span class="step-label">Ethics</span>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step-node" data-step="Build In Progress">
+              <div class="step-circle">4</div>
+              <span class="step-label">Build</span>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step-node" data-step="QA Review">
+              <div class="step-circle">5</div>
+              <span class="step-label">QA</span>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step-node" data-step="Shipped">
+              <div class="step-circle">6</div>
+              <span class="step-label">Shipped</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabbed logs view (Ethics, Build, QA, Release) -->
+        <div class="tabs-container">
+          <div class="tab-headers">
+            <button class="tab-header active" data-tab="logs-moderation">Safety Logs</button>
+            <button class="tab-header" data-tab="logs-build">AI Build Info</button>
+            <button class="tab-header" data-tab="logs-qa">QA Report</button>
+            <button class="tab-header" data-tab="logs-release">Release Notes</button>
+          </div>
+          
+          <div class="tab-panels">
+            <div class="tab-panel active" id="logs-moderation">
+              <div class="log-console" id="detail-safety-log">
+                <span class="log-line text-muted">[System] Waiting for ethics review trigger...</span>
+              </div>
+            </div>
+            <div class="tab-panel" id="logs-build">
+              <div class="log-console" id="detail-build-log">
+                <span class="log-line text-muted">[System] Build agent waiting for safety approval...</span>
+              </div>
+            </div>
+            <div class="tab-panel" id="logs-qa">
+              <div class="log-console" id="detail-qa-log">
+                <span class="log-line text-muted">[System] QA agent waiting for compiled build...</span>
+              </div>
+            </div>
+            <div class="tab-panel" id="logs-release">
+              <div class="log-console" id="detail-release-log">
+                <span class="log-line text-muted">[System] Awaiting successful release...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Operator Action Panel (Interactive Simulation Console Controls) -->
+        <div class="operator-controls-section" id="operator-actions-panel">
+          <h3 class="section-title">Operator &amp; AI Simulator Panel</h3>
+          <p class="section-desc">Trigger automated AI pipeline steps to simulate the complete execution of this request.</p>
+          
+          <div class="operator-buttons">
+            <button class="btn btn-accent" id="btn-run-simulation">
+              <span class="btn-icon">⚙</span>
+              <span>Trigger AI Agent Pipeline</span>
+            </button>
+            <button class="btn btn-secondary" id="btn-simulate-fail">
+              <span class="btn-icon">⚡</span>
+              <span>Force Build Failure</span>
+            </button>
+            <button class="btn btn-danger" id="btn-simulate-reject">
+              <span class="btn-icon">🚫</span>
+              <span>Force Policy Rejection</span>
+            </button>
+            <button class="btn btn-secondary" id="btn-simulate-merge">
+              <span class="btn-icon">🔗</span>
+              <span>Merge as Duplicate</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </dialog>
+
+  <!-- PIPELINE SIMULATOR CONSOLE OVERLAY (Sidebar Drawer) -->
+  <aside id="simulator-console" class="simulator-console">
+    <div class="console-header">
+      <div class="console-title">
+        <span class="terminal-dot red"></span>
+        <span class="terminal-dot yellow"></span>
+        <span class="terminal-dot green"></span>
+        <span class="console-label">AI Agent Console</span>
+      </div>
+      <button class="console-minimize" id="btn-minimize-console">&times;</button>
+    </div>
+    <div class="console-meta">
+      <div>Active Job: <span id="console-job-id" class="text-accent">#REQ-0000</span></div>
+      <div>Stage: <span id="console-stage" class="badge">Idle</span></div>
+    </div>
+    <div class="console-body" id="console-logs-body">
+      <!-- Simulated log messages scroll here in real time -->
+      <p class="log-entry system">[Console] System ready. Select an idea and trigger simulation.</p>
+    </div>
+    <div class="console-progress">
+      <div class="console-progress-bar" id="console-progress-bar"></div>
+    </div>
+  </aside>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
