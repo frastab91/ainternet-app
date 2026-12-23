@@ -1,0 +1,24 @@
+# Merge with the root compose.yaml using Docker Compose 2.24.4+.
+services:
+  proxy:
+    ports: !reset []
+    volumes: !override
+      - ./deploy/Caddyfile.tunnel:/etc/caddy/Caddyfile:ro
+    networks: !override
+      - ingress
+      - backend
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: "${TUNNEL_TOKEN:?Set the staging tunnel token outside Git}"
+    networks: [ingress, outbound]
+    restart: unless-stopped
+    depends_on: [proxy]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+networks:
+  ingress:
+    internal: true
+  outbound: {}
