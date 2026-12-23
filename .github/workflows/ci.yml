@@ -16,4 +16,26 @@ jobs:
           node-version: '22'
       - run: npm ci --ignore-scripts
       - run: npm test
-      - run: docker build -t ainternet-app:ci .
+      - name: Verify isolated Docker deployment and database persistence
+        run: sh deploy/smoke.sh
+  staging:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/test/community-cycle' && github.repository == 'frastab91/ainternet-app' && vars.ENABLE_STAGING == 'true'
+    runs-on: ubuntu-latest
+    environment: staging
+    concurrency: staging
+    timeout-minutes: 12
+    steps:
+      - name: Request deployment of this tested revision on the dedicated staging host
+        env:
+          SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          HOST_KEY: ${{ secrets.STAGING_KNOWN_HOSTS }}
+          TARGET: ${{ secrets.STAGING_SSH_TARGET }}
+        run: |
+          set -eu
+          umask 077
+          printf '%s\n' "$SSH_KEY" > "$RUNNER_TEMP/staging-key"
+          printf '%s\n' "$HOST_KEY" > "$RUNNER_TEMP/staging-hosts"
+          ssh -i "$RUNNER_TEMP/staging-key" -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$RUNNER_TEMP/staging-hosts" -o ConnectTimeout=15 \
+            -- "$TARGET" "$GITHUB_SHA"

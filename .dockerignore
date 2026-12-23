@@ -10,3 +10,5 @@ scratch
 prototype
 coverage
 dist
+*.pem
+*.key
