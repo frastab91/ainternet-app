@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pass the sky</title>
+<style>
+  * { box-sizing: border-box }
+  body {
+    margin: 0;
+    background: white;
+    color: #141724;
+    font: 1rem/1.5 ui-monospace, "SFMono-Regular", Consolas, monospace;
+    --blue: #264bd4;
+    --red: #b73315;
+  }
+  main { width: min(100% - 32px, 760px); margin: clamp(24px, 6vh, 68px) auto }
+  h1 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.4rem); letter-spacing: -.06em; line-height: 1.2 }
+  p { color: #50556a; margin: .7rem 0 1.5rem; font-size: .94rem }
+  #sky { position: relative; height: clamp(350px, 54vh, 580px); border-block: 1px solid #dfe2ea }
+  #lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+  line { stroke: currentColor; stroke-width: 1.6; vector-effect: non-scaling-stroke }
+  [data-player="1"] { color: var(--blue) }
+  [data-player="2"] { color: var(--red) }
+  button { font: inherit; background: white; border: 0; cursor: pointer; color: inherit; padding: 0 }
+  button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px }
+  [data-star] {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    border-radius: 50%;
+  }
+  [data-star]::before {
+    content: "";
+    width: 18px;
+    height: 18px;
+    background: currentColor;
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  }
+  [data-star]:nth-of-type(3n)::before { scale: 1.35 }
+  [data-star]:not([data-player]):is(:hover,:focus-visible) { background: #edf0fc }
+  [data-star][data-player] { opacity: 1; cursor: default }
+  [data-star][data-player]::before {
+    content: attr(data-player);
+    display: grid;
+    place-items: center;
+    scale: 1;
+    clip-path: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: white;
+    border: 2px solid currentColor;
+    font: bold .85rem/1 ui-monospace, monospace;
+  }
+  footer { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem }
+  #status { font-weight: bold }
+  #reset { min-height: 44px; text-decoration: underline; text-underline-offset: .25em; font-size: .92rem }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pass the sky</h1>
+  <p id="rules">Take turns picking stars on this screen. Each pick connects to the last.</p>
+  <div id="sky" role="group" aria-label="Constellation" aria-describedby="rules status">
+    <svg id="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <button data-star="0" data-x="15" data-y="16" style="left:15%;top:16%" aria-label="Star 1"></button>
+    <button data-star="1" data-x="49" data-y="10" style="left:49%;top:10%" aria-label="Star 2"></button>
+    <button data-star="2" data-x="74" data-y="22" style="left:74%;top:22%" aria-label="Star 3"></button>
+    <button data-star="3" data-x="33" data-y="33" style="left:33%;top:33%" aria-label="Star 4"></button>
+    <button data-star="4" data-x="88" data-y="39" style="left:88%;top:39%" aria-label="Star 5"></button>
+    <button data-star="5" data-x="10" data-y="50" style="left:10%;top:50%" aria-label="Star 6"></button>
+    <button data-star="6" data-x="56" data-y="48" style="left:56%;top:48%" aria-label="Star 7"></button>
+    <button data-star="7" data-x="36" data-y="60" style="left:36%;top:60%" aria-label="Star 8"></button>
+    <button data-star="8" data-x="76" data-y="66" style="left:76%;top:66%" aria-label="Star 9"></button>
+    <button data-star="9" data-x="19" data-y="82" style="left:19%;top:82%" aria-label="Star 10"></button>
+    <button data-star="10" data-x="52" data-y="89" style="left:52%;top:89%" aria-label="Star 11"></button>
+    <button data-star="11" data-x="90" data-y="86" style="left:90%;top:86%" aria-label="Star 12"></button>
+  </div>
+  <footer>
+    <div id="status" role="status" aria-live="polite" aria-atomic="true">Player 1, pick a star.</div>
+    <button id="reset">Start over</button>
+  </footer>
+</main>
+<script>/*GAME*/</script>
+</body>
+</html>
