@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "exportedAt": 1797984000000,
+  "board": {
+    "now": 1797984000000,
+    "day": "2026-12-23",
+    "started": 1797984000000,
+    "version": null,
+    "repo": "https://github.com/frastab91/ainternet-app",
+    "proposals": [],
+    "tasks": [],
+    "people": [],
+    "rounds": [],
+    "events": [],
+    "rescue": {
+      "last": null,
+      "next": null,
+      "eligible": [],
+      "available": false,
+      "runnerReady": false,
+      "waitHours": 48,
+      "cooldownDays": 7
+    }
+  },
+  "canvas": null,
+  "origin": null,
+  "source": "day-zero-template"
+}

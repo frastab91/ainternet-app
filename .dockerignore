@@ -1,0 +1,12 @@
+.git
+data
+backups
+*.sqlite*
+*.db*
+.env
+.env.*
+node_modules
+scratch
+prototype
+coverage
+dist

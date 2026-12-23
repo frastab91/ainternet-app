@@ -2,11 +2,11 @@
 
 [Back to the project](../README.md)
 
-The pilot runs on loopback only. Public deployment requires the safeguards in [SECURITY.md](../SECURITY.md).
+Local development runs on loopback. For a configured HTTPS invite-only deployment, follow the [production plan](production.md) and [security checklist](../SECURITY.md).
 
 ## Start the server
 
-Use Node.js 22.13 or newer with built-in SQLite. No third-party runtime packages are required.
+Use Node.js 22.16 or newer with built-in SQLite. No third-party runtime packages are required.
 
 ```sh
 npm test
@@ -60,6 +60,6 @@ This command runs the same idempotent round operation. Offline periods do not si
 
 The first release format is standalone HTML in a restricted iframe, backed by an immutable artifact digest. Maintainers stage the trusted integrated diff, reviewed HTML and test and rollback evidence. Publishing switches the live canvas pointer in the same transaction that records the round. The board remains independently protected.
 
-This is a working local pilot with manual GitHub and QA verification. It has no production security certification. See the [security checklist](../SECURITY.md) before considering public hosting.
+This is a deployment foundation with manual GitHub and QA verification. It has no production security certification. See the [production plan](production.md) before opening the app to the internet.
 
 Verify that all contributions and legacy material are licensed for public distribution.

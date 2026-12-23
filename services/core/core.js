@@ -1,7 +1,6 @@
-import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { mkdirSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { openStorage } from './storage.js';
+import { publicBoard } from './public-data.js';
 
 export const DAY = 86400000;
 export const WEEK = 7 * DAY;
@@ -25,7 +24,6 @@ const has = (s, collection, key) => {
 const publicPerson = a => ({id:a.id, name:a.name, role:a.role, reputation:a.reputation, active:!a.revoked});
 const isPublic = p => !['screening','withheld'].includes(p.status);
 const sha = v => {check(typeof v === 'string' && /^[a-f0-9]{40}$/.test(v), 'Use a full 40-character commit SHA'); return v;};
-const initial = now => ({appeals:[],accounts:[], proposals:[], votes:[], tasks:[], rescues:[], rounds:[], events:[], candidates:[], started:now, lastRound:day(now-DAY), version:null});
 const active = s => s.proposals.find(p => p.status === 'building');
 const writeEvent = (s, now, type, message, proposalId = null) => s.events.push({id:id(), at:now, type, message, proposalId});
 const currentTasks = (s,p) => s.tasks.filter(t => t.proposalId === p.id);
@@ -42,19 +40,12 @@ export const rescueState = (s, now) => {
   return {last:last || null, next, eligible:eligible.map(t=>t.id), available:(!next||now>=next)&&eligible.length>0&&runners.length>0, runnerReady:runners.length>0, waitHours:48, cooldownDays:7};
 };
 export function createCore(path = 'data/community.sqlite', clock = Date.now, repo = '') {
-  if(path !== ':memory:') mkdirSync(dirname(path), {recursive:true, mode:0o700});
-  const db = new DatabaseSync(path);
-  db.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; CREATE TABLE IF NOT EXISTS community (id INTEGER PRIMARY KEY CHECK(id=1), state TEXT NOT NULL)');
-  db.prepare('INSERT OR IGNORE INTO community VALUES (1, ?)').run(JSON.stringify(initial(clock())));
+  const storage=openStorage(path,clock);
   function transaction(fn) {
-    db.exec('BEGIN IMMEDIATE');
-    try {
-      const s = JSON.parse(db.prepare('SELECT state FROM community WHERE id=1').get().state);
-      const now = clock(); s.appeals??=[]; expire(s, now);
-      const result = fn(s,now);
-      db.prepare('UPDATE community SET state=? WHERE id=1').run(JSON.stringify(s));
-      db.exec('COMMIT'); return result;
-    } catch (e) {db.exec('ROLLBACK'); throw e;}
+    return storage.transaction(s=>{
+      const now=clock();expire(s,now);
+      return fn(s,now);
+    });
   }
   function auth(s, token) {
     if (!token) return null;
@@ -81,12 +72,13 @@ export function createCore(path = 'data/community.sqlite', clock = Date.now, rep
     const operator = a?.role==='maintainer'||a?.role==='reviewer';
     const p = s.proposals.filter(p=>isPublic(p));
     const visible = new Set(p.map(x=>x.id));
+    const publicContributors=new Set([...p.map(x=>x.author),...s.tasks.filter(t=>visible.has(t.proposalId)&&t.assignee).map(t=>t.assignee)]);
     const proposals = p.map(({ai,screenedBy,...x})=>({...x,votes:s.votes.filter(v=>v.day===day(now)&&v.proposalId===x.id).length}));
     const tasks = s.tasks.filter(t=>visible.has(t.proposalId)).map(({submission,...t})=>({...t,submitted:submission ? {pr:submission.pr,commit:submission.commit} : null}));
     return {
       now, day:day(now), started:s.started, version:s.version, repo,
       me:a?publicPerson(a):null,
-      proposals, tasks, people:s.accounts.filter(x=>['human','agent','rescue'].includes(x.role)).map(publicPerson),
+      proposals, tasks, people:s.accounts.filter(x=>x.role==='agent'||publicContributors.has(x.id)).map(publicPerson),
       rounds:s.rounds.slice().reverse(), events:s.events.filter(e=>!e.proposalId||visible.has(e.proposalId)).slice(-100).reverse(),
       myVote:a?s.votes.find(v=>v.day===day(now)&&v.person===a.id)?.proposalId||null:null,
       rescue:rescueState(s,now),
@@ -284,6 +276,19 @@ export function createCore(path = 'data/community.sqlite', clock = Date.now, rep
       s.lastRound=yesterday;s.rounds.push(round);return round;
     });
   }
-  function canvas(){const s=JSON.parse(db.prepare('SELECT state FROM community WHERE id=1').get().state);const c=s.candidates.find(c=>c.status==='shipped'&&s.version?.revision===c.revision&&s.version?.digest===c.digest);return c&&hash(c.artifact)===c.digest?c.artifact:null;}
-  return {execute,provision,tick,canvas,close:()=>db.close()};
+  function canvas(){return storage.read(s=>{const c=s.candidates.find(c=>c.status==='shipped'&&s.version?.revision===c.revision&&s.version?.digest===c.digest);return c&&hash(c.artifact)===c.digest?c.artifact:null;});}
+  function publicSnapshot(){
+    return storage.read(s=>{
+      const now=clock(),board=view(s,now,null);
+      const c=s.candidates.find(c=>c.status==='shipped'&&s.version?.revision===c.revision&&s.version?.digest===c.digest);
+      // Explicit allowlist. Never serialize the raw store, private queues, tokens,
+      // individual ballots, unpublished diffs, or pending content.
+      return {
+        schema:1,exportedAt:now,
+        board:publicBoard(board),
+        canvas:c&&hash(c.artifact)===c.digest?c.artifact:null
+      };
+    });
+  }
+  return {execute,provision,tick,canvas,publicSnapshot,health:storage.health,close:storage.close};
 }

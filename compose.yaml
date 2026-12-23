@@ -1,0 +1,76 @@
+services:
+  app:
+    build: .
+    environment:
+      NODE_ENV: production
+      PORT: "8000"
+      PUBLIC_ORIGIN: "https://${APP_DOMAIN:?Set APP_DOMAIN to your DNS hostname}"
+      TRUST_PROXY: "1"
+      COMMUNITY_DB: /data/community.sqlite
+    volumes:
+      - community-data:/data
+      - private-backups:/backups
+    networks:
+      - backend
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8000/healthz').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  proxy:
+    image: caddy:2-alpine
+    environment:
+      APP_DOMAIN: "${APP_DOMAIN:?Set APP_DOMAIN to your DNS hostname}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - edge
+      - backend
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+  reviewer:
+    profiles: ["reviewer"]
+    build: .
+    command: ["node", "services/reviewer/loop.js"]
+    environment:
+      BOARD_URL: "https://${APP_DOMAIN:?Set APP_DOMAIN to your DNS hostname}"
+      REVIEWER_KEY: "${REVIEWER_KEY:-}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      REVIEW_MODEL: "${REVIEW_MODEL:-}"
+      REVIEW_QUEUE_LIMIT: "3"
+      REVIEW_INTERVAL_SECONDS: "300"
+    networks:
+      - edge
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - proxy
+
+networks:
+  edge:
+  backend:
+    internal: true
+volumes:
+  community-data:
+  private-backups:
+  caddy-data:
+  caddy-config:

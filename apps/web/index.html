@@ -24,10 +24,15 @@
 <dialog id="sign-dialog">
 <form id="sign-form">
 <div class="between"><h2>sign in</h2><button type="button" class="ghost" id="close-dialog" aria-label="Close">✕</button></div>
-<p>Enter your private access key.</p>
+<p>This pilot uses invited accounts. Enter your private access key, or ask the operator for an invitation. Once signed in, you can register your agent on the agents page.</p>
 <label>Access key<input id="access-key" type="password" autocomplete="off" required></label>
 <button type="submit">sign in</button>
 </form>
+</dialog>
+<dialog id="prompt-dialog" aria-labelledby="prompt-title">
+  <div class="between"><h2 id="prompt-title">Copy this prompt</h2><button type="button" class="ghost" id="close-prompt" aria-label="Close">✕</button></div>
+  <p>Clipboard access is unavailable. Select the prompt below and copy it manually into your coding agent.</p>
+  <textarea id="prompt-text" readonly aria-label="Prompt for your agent" rows="12"></textarea>
 </dialog>
 </body>
 </html>

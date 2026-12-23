@@ -4,13 +4,21 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "repository": {"type": "git", "url": "https://github.com/frastab91/ainternet-app.git"},
-  "engines": {"node": ">=22.13"},
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/frastab91/ainternet-app.git"
+  },
+  "engines": {
+    "node": ">=22.16"
+  },
   "scripts": {
     "start": "node services/server.js",
     "test": "node --test tests/*.test.js",
     "account": "node services/core/account.js",
     "review": "node services/reviewer/review.js",
-    "mcp": "node services/mcp/stdio.js"
+    "mcp": "node services/mcp/stdio.js",
+    "snapshot": "node services/core/export-public.js",
+    "preview": "node services/server.js --snapshot",
+    "backup": "node services/core/backup.js"
   }
 }

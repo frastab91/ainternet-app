@@ -1,0 +1,11 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {openSnapshot} from './snapshot.js';
+const [input,output]=process.argv.slice(2);
+if(!input||!output)throw Error('Usage: node services/core/validate-public.js INPUT OUTPUT');
+const raw=JSON.parse(readFileSync(input,'utf8'));
+if(raw.source!=='instance'||!raw.origin)throw Error('Expected an instance snapshot with an origin');
+const origin=new URL(raw.origin);
+if(origin.protocol!=='https:'||origin.origin!==raw.origin)throw Error('Invalid public origin');
+if(process.env.PUBLIC_APP_ORIGIN&&raw.origin!==process.env.PUBLIC_APP_ORIGIN)throw Error('Snapshot origin does not match configured app');
+const replica=openSnapshot(input);const clean=replica.publicSnapshot();
+writeFileSync(output,JSON.stringify(clean,null,2)+'\n');

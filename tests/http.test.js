@@ -34,3 +34,25 @@ test('HTTP handler serves the app and machine guide, protects MCP and checks ori
   assert.equal((await request('/data/community.sqlite')).status,404);
   assert.equal((await request('/services/core/core.js')).status,404);
 });
+
+test('public mode requires the configured HTTPS host and proxy, exposes only public data and health',async t=>{
+  const core=createCore(':memory:');t.after(()=>core.close());
+  const human=core.provision('human','Invite').token;
+  core.execute('propose_change',{title:'PRIVATE_PENDING',body:'Pending idea before screening.'},human);
+  const handler=createHandler(core,{port:8000,root:fileURLToPath(new URL('../',import.meta.url)),publicOrigin:'https://app.example.org',trustedProxy:true});
+  async function get(url,extra={}){
+    const req=Readable.from([]);
+    Object.assign(req,{url,method:'GET',headers:{host:'app.example.org','x-forwarded-proto':'https','x-real-ip':'203.0.113.1',...extra},socket:{remoteAddress:'172.20.0.3'}});
+    const headers={};let data;
+    const res={statusCode:200,setHeader:(k,v)=>headers[k.toLowerCase()]=v,removeHeader:k=>delete headers[k.toLowerCase()],end:v=>{data=v?.toString()||'';}};
+    await handler(req,res);return {status:res.statusCode,headers,data,json:()=>JSON.parse(data)};
+  }
+  assert.equal((await get('/api',{host:'bad.example.org'})).status,403);
+  assert.equal((await get('/api',{origin:'http://app.example.org'})).status,403);
+  assert.equal((await get('/api',{'x-forwarded-proto':'http'})).status,403);
+  assert.equal((await get('/api',{'x-real-ip':'not-an-ip'})).status,403);
+  const r=await get('/healthz');assert.equal(r.status,200);assert.equal(r.json().ok,true);
+  assert.equal(r.headers['strict-transport-security'],'max-age=31536000');
+  const s=await get('/public-data/snapshot.json');assert.equal(s.status,200);assert.equal(s.json().origin,'https://app.example.org');
+  assert.ok(!s.data.includes('PRIVATE_PENDING'));assert.ok(!s.data.includes(human));
+});

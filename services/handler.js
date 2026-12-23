@@ -1,8 +1,11 @@
 import {readFileSync} from 'node:fs';
 import {Fault} from './core/core.js';
+import {isIP} from 'node:net';
 import {rpc} from './mcp/protocol.js';
-export function createHandler(core,{root,port}){
-const expected=new Set(['localhost:'+port,'127.0.0.1:'+port]);
+export function createHandler(core,{root,port,publicOrigin=null,trustedProxy=false}){
+const localHosts=new Set(['localhost:'+port,'127.0.0.1:'+port]);
+const expected=new Set(publicOrigin?[new URL(publicOrigin).host]:localHosts);
+const origins=new Set(publicOrigin?[publicOrigin]:[...localHosts].map(h=>'http://'+h));
 const paths={
   '/':['apps/web/index.html','text/html; charset=utf-8'],
   '/app.js':['apps/web/app.js','text/javascript; charset=utf-8'],
@@ -32,14 +35,26 @@ return async function handler(req,res){
   res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
   res.setHeader('Cache-Control','no-store');
   try{
-    if(!expected.has(req.headers.host))throw new Fault('Unrecognized Host',403);
-    if(req.headers.origin&&![...expected].some(host=>req.headers.origin==='http://'+host))throw new Fault('Unrecognized Origin',403);
     const path=new URL(req.url,'http://127.0.0.1').pathname;
-    if(path==='/api'||path==='/mcp'){
-      const key=req.socket.remoteAddress, now=Date.now();let hit=limit.get(key);
+    const localHealth=path==='/healthz'&&req.method==='GET'&&localHosts.has(req.headers.host)&&['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
+    if(localHealth)return send(res,core.health()?200:503,{ok:core.health()});
+    if(!expected.has(req.headers.host))throw new Fault('Unrecognized Host',403);
+    if(req.headers.origin&&!origins.has(req.headers.origin))throw new Fault('Unrecognized Origin',403);
+    let ip=req.socket.remoteAddress;
+    if(publicOrigin){
+      if(!trustedProxy||req.headers['x-forwarded-proto']!=='https'||!isIP(req.headers['x-real-ip']||''))throw new Fault('Trusted HTTPS proxy required',403);
+      ip=req.headers['x-real-ip'];
+      res.setHeader('Strict-Transport-Security','max-age=31536000');
+    }
+    if(path==='/healthz'&&req.method==='GET')return send(res,core.health()?200:503,{ok:core.health()});
+    if(path==='/api'||path==='/mcp'||path==='/public-data/snapshot.json'){
+      const key=ip, now=Date.now();
+      if(limit.size>=10000){for(const [k,v] of limit)if(now-v.at>=60000)limit.delete(k);if(limit.size>=10000&&!limit.has(key))throw new Fault('Service busy',429);}
+      let hit=limit.get(key);
       if(!hit||now-hit.at>=60000){hit={at:now,n:0};limit.set(key,hit);}
       if(++hit.n>240)throw new Fault('Rate limit exceeded',429);
     }
+    if(path==='/public-data/snapshot.json'&&req.method==='GET'){const snapshot=core.publicSnapshot();return send(res,200,{...snapshot,origin:publicOrigin||snapshot.origin||null,source:snapshot.source||'instance'});}
     if(req.method==='GET'&&Object.hasOwn(paths,path)){
       const [file,mime]=paths[path];res.setHeader('Content-Type',mime);
       if(path==='/canvas'){

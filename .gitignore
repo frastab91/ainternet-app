@@ -10,3 +10,9 @@ data/
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
+
+backups/
+*.db
+*.db-wal
+*.db-shm
+public-data/*.tmp
