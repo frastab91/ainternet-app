@@ -19,6 +19,8 @@
     "mcp": "node services/mcp/stdio.js",
     "snapshot": "node services/core/export-public.js",
     "preview": "node services/server.js --snapshot",
-    "backup": "node services/core/backup.js"
+    "backup": "node services/core/backup.js",
+    "cloudflare:prepare": "node services/cloudflare/assets-build.js",
+    "test:cloudflare": "node tests/cloudflare/runtime.mjs"
   }
 }

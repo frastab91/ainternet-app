@@ -16,3 +16,4 @@ backups/
 *.db-wal
 *.db-shm
 public-data/*.tmp
+services/cloudflare/assets.generated.js
